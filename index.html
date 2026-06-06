@@ -20,12 +20,12 @@
 
     .alphabet {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
         gap: 6px;
         width: 100vw;
         height: 100vh;
         padding: 6px;
-        padding-bottom: 80px; /* Platz für Ausgabe */
+        padding-bottom: 120px;
     }
 
     .letter {
@@ -33,12 +33,12 @@
         align-items: center;
         justify-content: center;
         background: white;
-        border-radius: 18px;
-        font-size: 6.5rem;
+        border-radius: 14px;
+        font-size: 3rem;
         font-weight: bold;
         cursor: pointer;
         user-select: none;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
         transition: 0.15s;
     }
 
@@ -47,17 +47,38 @@
         background: #dbeafe;
     }
 
+    /* Sonderbuttons */
+    .action {
+        font-size: 2rem;
+    }
+
+    .space {
+        font-size: 1.5rem;
+    }
+
     #output {
         position: fixed;
         bottom: 0;
         left: 0;
         width: 100%;
-        padding: 15px;
+        padding: 12px;
         font-size: 2rem;
         text-align: center;
         background: rgba(255,255,255,0.95);
         border-top: 1px solid #ddd;
+        min-height: 60px;
     }
+
+    .red {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .green {
+        background: #dcfce7;
+        color: #166534;
+    }
+
 </style>
 </head>
 
@@ -90,7 +111,7 @@ function loadVoices() {
 speechSynthesis.onvoiceschanged = loadVoices;
 loadVoices();
 
-// Wort sprechen
+// Sprechen
 function speakWord(word) {
     if (!word) return;
 
@@ -108,16 +129,20 @@ function speakWord(word) {
     speechSynthesis.speak(speech);
 }
 
-// Timer zurücksetzen
+// Timer
 function resetTimer() {
     clearTimeout(speakTimer);
-
     speakTimer = setTimeout(() => {
         speakWord(currentWord);
-    }, 10000); // 10 Sekunden
+    }, 10000);
 }
 
-// Buchstaben erzeugen
+// Anzeige aktualisieren
+function updateOutput() {
+    output.textContent = currentWord;
+}
+
+// Buchstaben
 alphabet.split("").forEach(letter => {
     const btn = document.createElement("div");
     btn.className = "letter";
@@ -125,13 +150,63 @@ alphabet.split("").forEach(letter => {
 
     btn.addEventListener("click", () => {
         currentWord += letter;
-        output.textContent = currentWord;
-
+        updateOutput();
         resetTimer();
     });
 
     container.appendChild(btn);
 });
+
+// LEERZEICHEN
+const spaceBtn = document.createElement("div");
+spaceBtn.className = "letter space";
+spaceBtn.textContent = "␣";
+
+spaceBtn.addEventListener("click", () => {
+    currentWord += " ";
+    updateOutput();
+    resetTimer();
+});
+
+container.appendChild(spaceBtn);
+
+// LÖSCHEN (1 Zeichen)
+const deleteBtn = document.createElement("div");
+deleteBtn.className = "letter action";
+deleteBtn.textContent = "⌫";
+
+deleteBtn.addEventListener("click", () => {
+    currentWord = currentWord.slice(0, -1);
+    updateOutput();
+    resetTimer();
+});
+
+container.appendChild(deleteBtn);
+
+// ALLES LÖSCHEN
+const clearBtn = document.createElement("div");
+clearBtn.className = "letter action red";
+clearBtn.textContent = "❌";
+
+clearBtn.addEventListener("click", () => {
+    currentWord = "";
+    updateOutput();
+    clearTimeout(speakTimer);
+});
+
+container.appendChild(clearBtn);
+
+// MANUELL VORLESEN
+const speakBtn = document.createElement("div");
+speakBtn.className = "letter action green";
+speakBtn.textContent = "✔";
+
+speakBtn.addEventListener("click", () => {
+    speakWord(currentWord);
+});
+
+container.appendChild(speakBtn);
+
 </script>
 
 </body>
