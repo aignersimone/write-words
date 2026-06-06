@@ -20,12 +20,12 @@
 
     .alphabet {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-        gap: 6px;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); /* ⬅ breiter */
+        gap: 8px;
         width: 100vw;
         height: 100vh;
-        padding: 6px;
-        padding-bottom: 120px;
+        padding: 8px;
+        padding-bottom: 130px;
     }
 
     .letter {
@@ -33,7 +33,7 @@
         align-items: center;
         justify-content: center;
         background: white;
-        border-radius: 14px;
+        border-radius: 16px;
         font-size: 3rem;
         font-weight: bold;
         cursor: pointer;
@@ -47,13 +47,12 @@
         background: #dbeafe;
     }
 
-    /* Sonderbuttons */
     .action {
         font-size: 2rem;
     }
 
     .space {
-        font-size: 1.5rem;
+        font-size: 1.6rem;
     }
 
     #output {
@@ -78,7 +77,6 @@
         background: #dcfce7;
         color: #166534;
     }
-
 </style>
 </head>
 
@@ -96,7 +94,6 @@ let selectedVoice = null;
 let currentWord = "";
 let speakTimer = null;
 
-// Stimmen laden
 function loadVoices() {
     const voices = speechSynthesis.getVoices();
 
@@ -111,15 +108,12 @@ function loadVoices() {
 speechSynthesis.onvoiceschanged = loadVoices;
 loadVoices();
 
-// Sprechen
 function speakWord(word) {
     if (!word) return;
 
     const speech = new SpeechSynthesisUtterance(word.toLowerCase());
 
-    if (selectedVoice) {
-        speech.voice = selectedVoice;
-    }
+    if (selectedVoice) speech.voice = selectedVoice;
 
     speech.lang = "de-DE";
     speech.rate = 0.6;
@@ -129,7 +123,6 @@ function speakWord(word) {
     speechSynthesis.speak(speech);
 }
 
-// Timer
 function resetTimer() {
     clearTimeout(speakTimer);
     speakTimer = setTimeout(() => {
@@ -137,7 +130,6 @@ function resetTimer() {
     }, 10000);
 }
 
-// Anzeige aktualisieren
 function updateOutput() {
     output.textContent = currentWord;
 }
@@ -157,7 +149,7 @@ alphabet.split("").forEach(letter => {
     container.appendChild(btn);
 });
 
-// LEERZEICHEN
+// Leerzeichen
 const spaceBtn = document.createElement("div");
 spaceBtn.className = "letter space";
 spaceBtn.textContent = "␣";
@@ -170,7 +162,7 @@ spaceBtn.addEventListener("click", () => {
 
 container.appendChild(spaceBtn);
 
-// LÖSCHEN (1 Zeichen)
+// Löschen
 const deleteBtn = document.createElement("div");
 deleteBtn.className = "letter action";
 deleteBtn.textContent = "⌫";
@@ -183,7 +175,7 @@ deleteBtn.addEventListener("click", () => {
 
 container.appendChild(deleteBtn);
 
-// ALLES LÖSCHEN
+// Alles löschen
 const clearBtn = document.createElement("div");
 clearBtn.className = "letter action red";
 clearBtn.textContent = "❌";
@@ -196,7 +188,7 @@ clearBtn.addEventListener("click", () => {
 
 container.appendChild(clearBtn);
 
-// MANUELL VORLESEN
+// Vorlesen
 const speakBtn = document.createElement("div");
 speakBtn.className = "letter action green";
 speakBtn.textContent = "✔";
