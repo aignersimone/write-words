@@ -1,0 +1,138 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alphabet Lernen</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        height: 100vh;
+        background: #f5f5f5;
+        font-family: Arial, sans-serif;
+    }
+
+    .alphabet {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 6px;
+        width: 100vw;
+        height: 100vh;
+        padding: 6px;
+        padding-bottom: 80px; /* Platz für Ausgabe */
+    }
+
+    .letter {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        border-radius: 18px;
+        font-size: 6.5rem;
+        font-weight: bold;
+        cursor: pointer;
+        user-select: none;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: 0.15s;
+    }
+
+    .letter:active {
+        transform: scale(0.95);
+        background: #dbeafe;
+    }
+
+    #output {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        padding: 15px;
+        font-size: 2rem;
+        text-align: center;
+        background: rgba(255,255,255,0.95);
+        border-top: 1px solid #ddd;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="alphabet" id="alphabet"></div>
+<div id="output"></div>
+
+<script>
+const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const container = document.getElementById("alphabet");
+const output = document.getElementById("output");
+
+let selectedVoice = null;
+let currentWord = "";
+let speakTimer = null;
+
+// Stimmen laden
+function loadVoices() {
+    const voices = speechSynthesis.getVoices();
+
+    selectedVoice =
+        voices.find(v => v.name.toLowerCase().includes("petra")) ||
+        voices.find(v => v.name.toLowerCase().includes("anna")) ||
+        voices.find(v => v.lang === "de-DE") ||
+        voices.find(v => v.lang.startsWith("de")) ||
+        null;
+}
+
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+// Wort sprechen
+function speakWord(word) {
+    if (!word) return;
+
+    const speech = new SpeechSynthesisUtterance(word.toLowerCase());
+
+    if (selectedVoice) {
+        speech.voice = selectedVoice;
+    }
+
+    speech.lang = "de-DE";
+    speech.rate = 0.6;
+    speech.pitch = 1.05;
+
+    speechSynthesis.cancel();
+    speechSynthesis.speak(speech);
+}
+
+// Timer zurücksetzen
+function resetTimer() {
+    clearTimeout(speakTimer);
+
+    speakTimer = setTimeout(() => {
+        speakWord(currentWord);
+    }, 10000); // 10 Sekunden
+}
+
+// Buchstaben erzeugen
+alphabet.split("").forEach(letter => {
+    const btn = document.createElement("div");
+    btn.className = "letter";
+    btn.textContent = letter;
+
+    btn.addEventListener("click", () => {
+        currentWord += letter;
+        output.textContent = currentWord;
+
+        resetTimer();
+    });
+
+    container.appendChild(btn);
+});
+</script>
+
+</body>
+</html>
